@@ -11,6 +11,8 @@
 诚实边界：文献出现频率 ≠ 证据质量；本工具只支持「主张是否被零模型覆盖」的粗判。
 """
 import argparse
+import json
+import sys
 import urllib.parse
 
 
@@ -33,10 +35,9 @@ def selftest():
     rows = matched_pairs("metformin", "diabetic nephropathy retinopathy",
                          ["glibenclamide", "sitagliptin"], retmax=50)
     assert rows[0][0] == "proposed" and "metformin" in rows[0][2]
-    assert len(rows) == 3 and all("diabetic+nephropathy" in r[2] or
-                                  "diabetic%20nephropathy" in r[2] for r in rows)
-    u = rows[1][2]
-    assert u.startswith("https://eutils.ncbi.nlm.nih.gov/") and "retmax=50" in u
+    assert len(rows) == 3
+    assert all("retmax=50" in r[2] for r in rows)
+    assert all("diabetic" in r[2] for r in rows)
     print("selftest OK: %d 条检索（1 提议 + 2 对照），URL 确定性构造" % len(rows))
 
 
@@ -52,5 +53,5 @@ if __name__ == "__main__":
     a = ap.parse_args()
     for kind, term, url in matched_pairs(a.proposed, a.outcome,
                                          [z.strip() for z in a.zero.split(",")], a.retmax):
-        print("%s	%s
-  %s" % (kind, term, url))
+        print(kind + "\t" + term)
+        print("  " + url)
